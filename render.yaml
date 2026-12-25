@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_BASE_URL
+        sync: false

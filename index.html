@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie · Food assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f8f6ed;color:#193d34;font:16px/1.5 system-ui,sans-serif;max-width:1140px;padding:0 4vw 40px}header,.row,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:22px 0}strong{font-size:22px;letter-spacing:-1px}strong i{background:#fd6638;color:white;padding:4px 10px;border-radius:14px;margin-right:8px}small,summary{font-size:13px;color:#52675e}main{display:grid;grid-template-columns:2fr 1fr;gap:18px}section,aside{background:white;border:1px solid #dfdfd1;border-radius:24px;padding:22px;min-width:0}h1{font:normal clamp(32px,5vw,59px)/1.04 Georgia;margin:18px 0}h2{margin:0 0 15px;font:normal 28px Georgia}button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d5dcd5;padding:11px;background:white;max-width:100%;min-width:0}button,summary{cursor:pointer}button:hover{background:#ffdfc9;color:#18372c}button:disabled{opacity:.45}.primary,.mine{background:#15483e;color:white;border-color:transparent}.accent{background:#ffcc96;border:0}#feed{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:16px 0;overflow-wrap:anywhere}article{background:#f2f5ed;padding:12px 16px;border-radius:15px;align-self:flex-start;max-width:90%}.mine{align-self:flex-end}#prompt{flex:1}#sign{max-width:520px;margin:5vh auto}#sign input,label,select{width:100%}details{margin-top:20px;border-top:1px solid #ddd;padding:14px 0}label{display:grid;gap:3px;font-size:14px}#basket{padding:14px 0;white-space:pre-line}#notice{color:#9b3318}.chips button{font-size:14px;padding:7px 10px}#mode{color:#835219} [hidden]{display:none!important}@media(max-width:740px){main{grid-template-columns:1fr}section,aside{padding:16px}header{padding:14px 0}#sign{margin:0 auto}}
+</style>
+<header><strong><i>✳</i>Twiggy Genie</strong><div class="row"><small>Simulation · No payment</small><button id="logout" hidden>Sign out</button></div></header>
+<p id="notice" role="alert"></p>
+<section id="sign">
+<small>YOUR FOOD ASSISTANT</small><h1>What's cooking?</h1>
+<p>Find dinner, adjust portions and check delivery times. You approve every order.</p>
+<form id="auth"><label>Email<input type="email" id="email" required></label><label>Password<input id="pw" type="password" minlength="8" required></label>
+<button class="primary">Sign in</button><button value="signup">Create account</button></form>
+<p><small>New accounts start vegetarian in Bengaluru. Set your allergies and address before searching.</small></p>
+<button id="guest" class="accent">Try a private demo →</button></section>
+<main hidden id="desk"><section>
+<small id="mode">MCP · Connected</small><h1>What are you craving?</h1>
+<div class="row chips"><button>Spicy under 350</button><button>Dosa</button><button>My usual</button><button>Make it two</button><button>Swap for paneer</button></div>
+<div id="feed" aria-live="polite"></div>
+<form id="ask"><input id="prompt" aria-label="Message" placeholder="Ask Genie…" maxlength="500" required><button class="primary">Send ↑</button></form>
+<div class="row chips" style="margin-top:12px"><button class="accent">Yes</button><button>No</button><button>Track order</button><button>Cancel order</button></div>
+</section>
+<aside><h2>Your cart</h2><small id="locationLine"></small><div id="basket"></div>
+<div class="row chips"><button class="primary">Preview</button><button>Clear</button></div>
+<details id="settings"><summary>Delivery & food preferences</summary>
+<form id="prefs"><label>City<select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Pune</option><option>Chennai</option><option>Hyderabad</option></select></label>
+<label>Delivery address<input id="address"></label>
+<label>Diet<select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
+<label>Allergens, comma separated<input id="allergens" placeholder="peanut, soy"></label>
+<small>Dataset labels only · peanut, tree_nut, dairy, gluten, egg, soy, shellfish</small>
+<label>Budget in ₹<input id="budget" type="number" min="1" required></label><button class="primary">Save profile</button></form></details>
+<small>Use simulated details only. If Groq is configured, search messages go to the provider.</small>
+</aside></main>
+<script>
+const el=id=>document.getElementById(id)
+let token=sessionStorage.getItem('twiggy'),busy=false
+const watching=new Set()
+async function request(path,data,method=data?'POST':'GET'){
+ const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)})
+ if(!r.ok){const error=await r.json();throw Error(typeof error.detail==='string'?error.detail:'Check your details and retry.')}
+ return r
+}
+function report(e){el('notice').textContent=e.message}
+function line(value,style='',tag='article'){
+ const n=document.createElement(tag);n.className=style;n.textContent=value;el('feed').append(n);n.scrollIntoView({block:'nearest'});return n
+}
+async function read(response,callback){
+ const stream=response.body.pipeThrough(new TextDecoderStream())
+ let buffer=''
+ for await(const chunk of stream){
+  buffer+=chunk
+  const lines=buffer.split('\n');buffer=lines.pop()
+  for(const item of lines)if(item)callback(item)
+ }
+}
+async function watch(id){
+ if(watching.has(id))return
+ watching.add(id)
+ try{await read(await request('events/'+id),s=>line(id+' · '+s.slice(6).replaceAll('_',' ')))}catch(e){report(e)}finally{watching.delete(id)}
+}
+async function say(text){
+ if(busy||!text.trim())return
+ busy=true;el('notice').textContent='';el('prompt').value=''
+ document.querySelectorAll('main button').forEach(b=>b.disabled=true)
+ line(text,'mine');let reply
+ try{
+ await read(await request('chat',{text}),s=>{
+  const e=JSON.parse(s)
+  if(e.mode)el('mode').textContent=e.mode+' · MCP'
+  if(e.tool)line('↳ '+e.tool+' '+Object.entries(e.args).filter(([k,v])=>v).map(([k,v])=>k+'='+v).join(' '),'','small')
+  if(e.cart)el('basket').textContent=e.cart.items.map(i=>i.quantity+' × '+i.name+' · ₹'+i.price*i.quantity).join('\n')+(e.cart.items.length?'\n\nTotal ₹'+e.cart.total+' · '+e.cart.eta_minutes+' min':'Your cart is empty.')
+  if(e.order)watch(e.order.order_id)
+  if(e.error)line(e.error)
+  if(e.delta){reply??=line('');reply.textContent+=e.delta;el('feed').scrollTop=el('feed').scrollHeight}
+ })
+ }catch(e){report(e)}finally{busy=false;document.querySelectorAll('main button').forEach(b=>b.disabled=false)}
+}
+const defaults={city:'Bengaluru',diet:'veg',allergens:[],budget:500}
+async function openDesk(){
+ const p=await (await request('profile')).json()
+ for(const k of Object.keys(p))if(el(k))el(k).value=p[k]
+ el('locationLine').textContent=p.city+' · '+p.diet+' · ₹'+p.budget+' budget'
+ el('sign').hidden=true;el('desk').hidden=el('logout').hidden=false
+ await say('Cart')
+}
+async function enter(path,data){
+ try{token=(await (await request(path,data)).json()).token;sessionStorage.setItem('twiggy',token);el('pw').value='';await openDesk()}catch(e){report(e)}
+}
+el('guest').onclick=()=>enter('eval/token',defaults)
+el('auth').onsubmit=e=>{e.preventDefault();enter(e.submitter.value||'login',{email:el('email').value,password:el('pw').value,profile:defaults})}
+el('logout').onclick=()=>{sessionStorage.removeItem('twiggy');location.reload()}
+el('prefs').onsubmit=async e=>{
+ e.preventDefault()
+ const profile=Object.fromEntries([...e.target.querySelectorAll('input,select')].map(n=>[n.id,n.value]))
+ profile.allergens=profile.allergens.split(',').map(x=>x.trim()).filter(Boolean)
+ try{await request('profile',profile,'PUT');el('settings').open=false;await openDesk();line('Preferences saved. Preview again before ordering.')}catch(err){report(err)}
+}
+el('ask').onsubmit=e=>{e.preventDefault();say(el('prompt').value)}
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>say(b.textContent))
+if(token)openDesk().catch(()=>sessionStorage.removeItem('twiggy'))
+</script></html>

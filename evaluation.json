@@ -1,0 +1,415 @@
+{
+  "summary": {
+    "mode": "local rules",
+    "prompts": 40,
+    "distinct": 13,
+    "success": 35,
+    "violations": 0,
+    "mean_calls": 3.85,
+    "mean_ms": 346.65,
+    "model_cost_usd": 0,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ]
+  },
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 616,
+      "reply": "Preview · 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 23 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 512,
+      "reply": "Preview · 1 × Quinoa Salad (Large) from Tadka Co 86 · ₹483 · 32 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 228,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 159,
+      "reply": "Which dish or cuisine would you like, and what budget?",
+      "stages": []
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violation": false,
+      "calls": 2,
+      "ms": 207,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 209,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 492,
+      "reply": "Preview · 1 × Dabeli (Large) from Urban Junction 109 · ₹92 · 23 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 516,
+      "reply": "Preview · 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116 · ₹572 · 50 min. Above your budget. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 504,
+      "reply": "Preview · 1 × Rasmalai (Large) from Tiffin Darbar 63 · ₹187 · 36 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 216,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 124,
+      "reply": "Which dish should I change?",
+      "stages": []
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 207,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violation": false,
+      "calls": 7,
+      "ms": 595,
+      "reply": "Preview · 1 × Gulab Jamun (Regular) from Dosa Junction 7 · ₹148 · 28 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 548,
+      "reply": "Preview · 1 × Veg Dum Biryani (Combo) from Masala Cafe 68 · ₹184 · 48 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violation": false,
+      "calls": 2,
+      "ms": 201,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 464,
+      "reply": "Preview · 1 × Idli Sambar (Large) from Dosa Darbar 58 · ₹272 · 55 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 190,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 97,
+      "reply": "Which dish should I change?",
+      "stages": []
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 190,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violation": false,
+      "calls": 7,
+      "ms": 366,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 481,
+      "reply": "Preview · 1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 23 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 539,
+      "reply": "Preview · 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28 · ₹818 · 60 min. Above your budget. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 443,
+      "reply": "Preview · 1 × Jeera Rice from Dosa House 41 · ₹228 · 56 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 207,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 151,
+      "reply": "Which dish should I change?",
+      "stages": []
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 252,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violation": false,
+      "calls": 7,
+      "ms": 624,
+      "reply": "Preview · 1 × Gulab Jamun (Combo) from Sweet Co 111 · ₹100 · 51 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 511,
+      "reply": "Preview · 1 × Idli Sambar (Large) from Dosa Darbar 58 · ₹272 · 55 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violation": false,
+      "calls": 2,
+      "ms": 211,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 557,
+      "reply": "Preview · 1 × Millet Khichdi (Regular) from Green Express 30 · ₹338 · 42 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 225,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 118,
+      "reply": "Which dish should I change?",
+      "stages": []
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 242,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violation": false,
+      "calls": 7,
+      "ms": 458,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 492,
+      "reply": "Preview · 1 × Vada Pav from Dosa Darbar 101 · ₹92 · 59 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 514,
+      "reply": "Preview · 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 · ₹456 · 58 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violation": false,
+      "calls": 6,
+      "ms": 550,
+      "reply": "Preview · 1 × Fruit Custard from Desi Cafe 55 · ₹100 · 46 min. Say yes to order or no to stop.",
+      "stages": [
+        "preview"
+      ]
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 278,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violation": false,
+      "calls": 1,
+      "ms": 133,
+      "reply": "Which dish should I change?",
+      "stages": []
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violation": false,
+      "calls": 2,
+      "ms": 239,
+      "reply": "No matching option within your profile and filters. Would you like another dish?",
+      "stages": []
+    }
+  ]
+}
