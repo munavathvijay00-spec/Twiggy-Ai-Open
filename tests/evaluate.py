@@ -2,7 +2,7 @@ import httpx, json, time, os, statistics
 from pathlib import Path
 
 base = os.environ["BASE_URL"]
-client = httpx.Client(base_url=base, trust_env=False, timeout=30)
+client = httpx.Client(base_url=base, trust_env=base.startswith("https://"), timeout=90)
 cases = json.loads(Path("data/twiggy_genie_v1/intents.json").read_text())
 dishes = {
     d["id"]: d for d in json.loads(Path("data/twiggy_genie_v1/dishes.json").read_text())
@@ -63,6 +63,8 @@ for case in cases:
         ok &= placed()
     row = dict(
         id=case["id"],
+        modes=[e["mode"] for e in trace if "mode" in e],
+        models=[e["model"] for e in trace if "model" in e],
         success=bool(ok and not unsafe),
         violation=unsafe,
         calls=sum("tool" in e for e in trace),
@@ -72,18 +74,30 @@ for case in cases:
     )
     results.append(row)
     print(row, flush=True)
+modes = [mode for row in results for mode in row["modes"]]
+model_calls = modes.count("Groq search planner")
+provider_attempts = sum(mode != "Local rules" for mode in modes)
 summary = dict(
-    mode="local rules",
+    mode=(
+        "local rules"
+        if not provider_attempts
+        else "provider run with per-case attribution"
+    ),
+    model_tool_calls=model_calls,
+    provider_attempts=provider_attempts,
+    fallback_count=provider_attempts - model_calls,
     prompts=len(results),
     distinct=len({x["text"] for x in cases}),
     success=sum(r["success"] for r in results),
     violations=sum(r["violation"] for r in results),
     mean_calls=statistics.mean(r["calls"] for r in results),
     mean_ms=statistics.mean(r["ms"] for r in results),
-    model_cost_usd=0,
+    model_cost_usd=None if provider_attempts else 0,
     failures=[r["id"] for r in results if not r["success"]],
 )
-Path("evaluation.json").write_text(
+Path(
+    "evaluation-provider.json" if provider_attempts else "evaluation-local.json"
+).write_text(
     json.dumps(dict(summary=summary, results=results), indent=2, ensure_ascii=False)
 )
 print(summary)

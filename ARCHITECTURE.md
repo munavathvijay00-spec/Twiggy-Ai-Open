@@ -31,3 +31,7 @@ flowchart TD
 4. Ask for “order 30 dosa” in an empty Bengaluru demo. Explain why the first yes produces another question. The chat controller owns approvals, including over-budget consent. Independent MCP clients must obtain user consent themselves and pass the explicit flags. The backend cannot verify a human conversation inside another client.
 5. Show tests/guards.py, test expiry and explain how reusing an ID fails. The chat pending map is per bearer digest in one process. Restart requires a fresh preview. Use a single worker.
 6. Review evaluation.json alongside tests/evaluate.py. Distinguish unavailable inventory, policy compliance and linguistic accuracy. Local rule coverage is finite. The optional model proposes search arguments only. It never chooses a checkout function.
+
+## Optional external storage
+
+TWIGGY_DATABASE_URL routes the same commerce operations to a dedicated PostgreSQL database. The adapter converts static SQL placeholders for psycopg and uses double precision timestamps. A transaction-scoped advisory lock serializes operations like SQLite's immediate transactions. This favors simple replay protection at demo scale. Each operation opens a connection, which adds latency on remote databases. Database startup failure stops the app to prevent silent data loss. The one-worker chat state remains transient. No card-backed or unrelated database should be attached.

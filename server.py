@@ -21,7 +21,11 @@ class Verifier:
         )
 
 
-base = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000")
+base = (
+    os.getenv("PUBLIC_BASE_URL")
+    or os.getenv("RENDER_EXTERNAL_URL")
+    or "http://localhost:8000"
+).rstrip("/")
 mcp = FastMCP(
     "Twiggy Genie",
     host="0.0.0.0",
@@ -166,7 +170,15 @@ def api_uid(authorization):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "restaurants": len(c.RESTAURANTS), "dishes": len(c.DISHES)}
+    return {
+        "status": "ok",
+        "storage": "postgres" if os.getenv("TWIGGY_DATABASE_URL") else "sqlite",
+        "planner_configured": bool(
+            os.getenv("GROQ_API_KEY") and os.getenv("GROQ_MODEL")
+        ),
+        "restaurants": len(c.RESTAURANTS),
+        "dishes": len(c.DISHES),
+    }
 
 
 @app.post("/api/eval/token")

@@ -64,8 +64,32 @@ def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+class PostgresQueries:
+    """Translate placeholders in this project's fixed SQL statements only."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def execute(self, sql, params=()):
+        return self.conn.execute(sql.replace("?", "%s"), params)
+
+
 @contextmanager
 def db():
+    url = os.getenv("TWIGGY_DATABASE_URL")
+    if url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        # Use a dedicated project database and serialize short transactions,
+        # preserving SQLite's checkout and replay guarantees across connections.
+        with psycopg.connect(
+            url, row_factory=dict_row, connect_timeout=10, prepare_threshold=None
+        ) as pg:
+            pg.execute("SET LOCAL lock_timeout = '8s'")
+            pg.execute("SELECT pg_advisory_xact_lock(784539421)")
+            yield PostgresQueries(pg)
+        return
     conn = sqlite3.connect(DB, timeout=10)
     conn.row_factory = sqlite3.Row
     try:
@@ -84,10 +108,10 @@ def init():
     with db() as c:
         for stmt in [
             "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL)",
-            "CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), expires REAL)",
+            "CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), expires DOUBLE PRECISION)",
             "CREATE TABLE IF NOT EXISTS cart(uid TEXT REFERENCES users(id), dish TEXT, qty INTEGER, PRIMARY KEY(uid,dish))",
-            "CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, expires REAL, used INTEGER DEFAULT 0)",
-            "CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, created REAL, cancelled INTEGER DEFAULT 0)",
+            "CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, expires DOUBLE PRECISION, used INTEGER DEFAULT 0)",
+            "CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, created DOUBLE PRECISION, cancelled INTEGER DEFAULT 0)",
         ]:
             c.execute(stmt)
 

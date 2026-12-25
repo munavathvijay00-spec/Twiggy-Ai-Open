@@ -2,7 +2,7 @@ set -eu
 unset ALL_PROXY HTTP_PROXY HTTPS_PROXY all_proxy http_proxy https_proxy
 export PORT=8031 BASE_URL=http://127.0.0.1:8031 TWIGGY_DB=$(mktemp)
 export NO_PROXY=localhost,127.0.0.1
-unset GROQ_API_KEY
+unset GROQ_API_KEY TWIGGY_DATABASE_URL
 python -m uvicorn server:app --port "$PORT" > "$TWIGGY_DB.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" || true' EXIT

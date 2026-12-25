@@ -77,7 +77,7 @@ def local(t):
 async def plan(session, t, emit):
     args = local(t)
     key = os.getenv("GROQ_API_KEY")
-    if key:
+    if key and os.getenv("GROQ_MODEL"):
         try:
             tool = next(
                 x
@@ -124,7 +124,14 @@ async def plan(session, t, emit):
                     ):
                         raise ValueError()
                     args = proposed | {k: v for k, v in (args or {}).items() if v}
-                emit(mode="Groq search planner")
+                emit(
+                    mode=(
+                        "Groq search planner"
+                        if calls
+                        else "Groq replied without tool call · local rules"
+                    ),
+                    model=body["model"],
+                )
                 return args
         except (ValueError, KeyError, TypeError, IndexError, httpx.HTTPError):
             emit(mode="Provider unavailable · local rules")

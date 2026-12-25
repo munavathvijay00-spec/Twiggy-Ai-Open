@@ -36,15 +36,32 @@ python -m playwright install chromium
 bash tests/run.sh tests/browser.py
 ```
 
-The runner starts its own temporary SQLite server on port 8031, disables provider calls and runs the MCP smoke test first. CHROMIUM can point to an installed headless executable. Only use guards.py with the isolated runner because it deliberately expires test confirmations. Evaluation overwrites evaluation.json. See [architecture and walkthrough](ARCHITECTURE.md).
+The runner starts its own temporary SQLite server on port 8031, disables provider calls and runs the MCP smoke test first. CHROMIUM can point to an installed headless executable. Only use guards.py with the isolated runner because it deliberately expires test confirmations. New evaluations write evaluation-local.json or evaluation-provider.json and preserve the committed baseline. See [architecture and walkthrough](ARCHITECTURE.md).
 
 ## Deployment review
 
-The Dockerfile targets one Linux container. Build with `docker build -t twiggy .` and run with `docker run --rm -p 8000:8000 -v twiggy-state:/state twiggy`. Set PUBLIC_BASE_URL to the external HTTPS origin and preserve Authorization and streaming responses through the proxy. The Render free preview configuration uses Docker and /health. [Render free limits](https://render.com/docs/free) include idle spin-down, 750 monthly workspace instance hours and ephemeral disk. SQLite data can disappear on restart. Free preview hosting alone cannot guarantee durable accounts or availability through January 31. Before judging, choose approved durable storage, test restart persistence, check cold startup, run smoke_mcp.py with BASE_URL set to the public origin and verify signup, checkout and SSE in an incognito window. No hosting or contest submission has occurred. Docker build and remote connectivity are unverified.
+The Dockerfile targets one Linux container. Build with `docker build -t twiggy .` and run with `docker run --rm -p 8000:8000 -v twiggy-state:/state twiggy`. Render supplies RENDER_EXTERNAL_URL automatically. On other hosts set PUBLIC_BASE_URL to the external HTTPS origin and preserve Authorization and streaming responses through the proxy. The Render free preview configuration uses Docker and /health. [Render free limits](https://render.com/docs/free) include idle spin-down, 750 monthly workspace instance hours and ephemeral disk. SQLite data can disappear on restart. Free preview hosting alone cannot guarantee durable accounts or availability through January 31. Before judging, choose approved durable storage, test restart persistence, check cold startup, run smoke_mcp.py with BASE_URL set to the public origin and verify signup, checkout and SSE in an incognito window. No hosting or contest submission has occurred. Docker build and remote connectivity are unverified.
+
+### Free deployment checklist
+
+The Blueprint targets Singapore, free Docker compute and manual deployments. Use only a workspace with no paid overages and adequate remaining free quotas. Render's free web service sleeps after 15 idle minutes. Free Render Postgres expires in 30 days. Neither provides a January 31 persistence guarantee. The Docker build downloads the official JSON on each fresh build. Check /health after waking the service.
+
+For durable storage, use a dedicated empty [Neon Free](https://neon.com/pricing) project if approved. It has no card requirement or trial deadline and has usage limits. Paste its TLS-enabled PostgreSQL URI directly into **Twiggy Genie → Environment → TWIGGY_DATABASE_URL** in the [Render dashboard](https://dashboard.render.com/). The app creates tables on startup. Existing SQLite records are not migrated. An invalid URI fails startup. Confirm storage is postgres in /health, create a test account, restart the service and sign back in. The local PostgreSQL restart test uses a disposable server via `pip install pgserver` then `python tests/postgres.py`.
+
+For model testing use only a dedicated key on an existing free Groq account. In that same service's [Environment settings](https://render.com/docs/configure-environment-variables) add GROQ_API_KEY privately and set GROQ_MODEL to a [tool-capable model](https://console.groq.com/docs/tool-use/overview) available on that account, such as llama-3.3-70b-versatile. Save and deploy. Never paste secrets into chat, a commit, a screenshot or a shared environment group. Public requests can exhaust free quotas. The health flag only checks configuration. Verify an actual tool call with REQUIRE_MODEL below.
+
+```bash
+export BASE_URL=https://your-service.onrender.com
+python tests/smoke_mcp.py
+REQUIRE_MODEL=1 python tests/live.py
+python tests/evaluate.py
+```
+
+Run these only on your own deployment. Tests create simulated users and orders. Inspect model_tool_calls, provider_attempts and fallback_count in the report. Provider cost is recorded as unknown unless independently measured. A provider response without a function call counts as fallback. Quantity, approval and tracking turns can run without any planner. The local runner always disables external storage and model access.
 
 ## AI assistance log
 
-The initial commerce and MCP baseline was supplied from an earlier AI-assisted session. Codex continued in this fresh directory, created local commits under Codex, implemented typed schemas, chat, UI, deployment files and tests, ran local evaluation and fixed a dish versus venue matching bug found by browser automation. The tested local fallback used no inference API. Vijay needs to review the code, explain the design, perform his own walkthrough and make any required declarations personally.
+The initial commerce and MCP baseline was supplied from an earlier AI-assisted session. Codex continued in this fresh directory, created local commits under Codex, implemented typed schemas, chat, UI, deployment files and tests, ran local evaluation and fixed a dish versus venue matching bug found by browser automation. Codex also added the optional PostgreSQL adapter, Render configuration, live checks and evaluation mode accounting. The tested local fallback used no inference API. Vijay needs to review the code, explain the design, perform his own walkthrough and make any required declarations personally.
 
 ## Measured local evaluation
 
