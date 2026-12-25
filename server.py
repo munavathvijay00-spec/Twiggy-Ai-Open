@@ -21,8 +21,10 @@ class Verifier:
         )
 
 
+railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
 base = (
     os.getenv("PUBLIC_BASE_URL")
+    or (f"https://{railway_domain}" if railway_domain else None)
     or os.getenv("RENDER_EXTERNAL_URL")
     or "http://localhost:8000"
 ).rstrip("/")
