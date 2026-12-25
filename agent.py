@@ -1,4 +1,4 @@
-"""One chat turn uses one authenticated loopback MCP session."""
+"""One chat turn uses one authenticated Streamable HTTP MCP session."""
 
 import asyncio, json, os, re
 import httpx
@@ -6,8 +6,6 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 import commerce as c
 from pydantic import BaseModel, Field
-
-pending = {}
 
 
 class Message(BaseModel):
@@ -153,13 +151,13 @@ async def respond(session, uid, key, text, emit):
         return obj
 
     t = text.strip().lower().rstrip(".!")
-    previous = pending.pop(key, None)
+    previous = c.take_preview(key, uid)
     if t in ("yes", "confirm", "yes again"):
         if not previous:
             return "Please preview your cart first."
         preview, second = previous
         if preview["requires_extra_confirmation"] and not second:
-            pending[key] = (preview, True)
+            c.remember_preview(key, preview["confirmation_id"], True)
             emit(stage="second")
             return f"₹{preview['total']} exceeds ₹2,000. Please say yes again to approve this amount."
         receipt = await call(
@@ -283,7 +281,7 @@ async def respond(session, uid, key, text, emit):
         if swap:
             await call("add_to_cart", dish_id=items[0]["id"], quantity=0)
     preview = await call("preview_order")
-    pending[key] = (preview, False)
+    c.remember_preview(key, preview["confirmation_id"])
     emit(stage="preview")
     lines = ", ".join(
         f"{i['quantity']} × {i['name']} from {i['restaurant_name']}"
@@ -293,7 +291,7 @@ async def respond(session, uid, key, text, emit):
     return f"Preview · {lines} · ₹{preview['total']} · {preview['eta_minutes']} min.{warning} Say yes to order or no to stop."
 
 
-async def stream(uid, authorization, text):
+async def stream(uid, authorization, text, mcp_app):
     queue = asyncio.Queue()
 
     def emit(**event):
@@ -301,9 +299,12 @@ async def stream(uid, authorization, text):
 
     async def run():
         try:
-            url = "http://127.0.0.1:" + os.getenv("PORT", "8000") + "/mcp"
+            # Send actual MCP HTTP requests through ASGI without a listening port.
+            url = "http://localhost/mcp"
             async with httpx.AsyncClient(
-                headers={"Authorization": authorization}, trust_env=False
+                headers={"Authorization": authorization},
+                trust_env=False,
+                transport=httpx.ASGITransport(app=mcp_app),
             ) as client, streamable_http_client(url, http_client=client) as (
                 r,
                 w,

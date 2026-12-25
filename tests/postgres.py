@@ -1,6 +1,6 @@
 """Use disposable local PostgreSQL only. Requires pgserver for tests."""
 
-import os, subprocess, sys, tempfile, time
+import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 import httpx, pgserver, secrets
 from contextlib import contextmanager
@@ -54,6 +54,8 @@ with disposable() as url:
     env = dict(
         os.environ,
         TWIGGY_DATABASE_URL=url,
+        VERCEL="1",
+        VERCEL_PROJECT_PRODUCTION_URL="twiggy.example.test",
         PORT="8034",
         BASE_URL="http://127.0.0.1:8034",
         NO_PROXY="localhost,127.0.0.1",
@@ -85,17 +87,37 @@ with disposable() as url:
                 subprocess.run(
                     [sys.executable, "tests/smoke_mcp.py"], env=env, check=True
                 )
-                token = client.post("/api/eval/token", json={"city": "Pune"}).json()[
-                    "token"
+                token = client.post(
+                    "/api/eval/token", json={"city": "Bengaluru"}
+                ).json()["token"]
+            client.headers["Authorization"] = "Bearer " + token
+
+            def say(text):
+                return [
+                    json.loads(line)
+                    for line in client.post("/api/chat", json={"text": text})
+                    .raise_for_status()
+                    .iter_lines()
                 ]
+
+            if first:
+                assert any(e.get("stage") == "preview" for e in say("order 30 dosa"))
+                assert any(e.get("stage") == "second" for e in say("yes"))
+            else:
+                assert any(
+                    e.get("order", {}).get("status") == "PLACED" for e in say("yes")
+                )
+                assert not any("order" in e for e in say("yes"))
             assert (
                 client.get(
                     "/api/profile", headers={"Authorization": "Bearer " + token}
                 ).json()["city"]
-                == "Pune"
+                == "Bengaluru"
             )
         finally:
             app.terminate()
             app.wait()
 
-    print("PASS PostgreSQL MCP, token and profile survive application restart")
+    print(
+        "PASS PostgreSQL MCP, token, profile and high-value checkout survive application restart"
+    )

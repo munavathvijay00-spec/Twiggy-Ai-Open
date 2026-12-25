@@ -5,7 +5,7 @@ flowchart TD
     UI[Browser] -->|signup, login, profile| HTTP[FastAPI]
     UI -->|POST chat, streamed NDJSON| Agent[Chat controller]
     Agent -->|optional search function only| Model[Groq]
-    Agent -->|loopback bearer| MCP[FastMCP Streamable HTTP]
+    Agent -->|authenticated ASGI transport| MCP[FastMCP Streamable HTTP]
     Remote[External MCP client] -->|bearer| MCP
     MCP --> Core[Commerce checks]
     HTTP --> Core
@@ -29,9 +29,9 @@ flowchart TD
 2. Trace “Dosa” through agent.local, plan, respond and search. Explain why a restaurant named Dosa cannot justify adding Gulab Jamun. A favourite from the ten most recent orders wins among eligible matches.
 3. Use “make it two”, then “swap for paneer”. A swap adds before removing, so a failed add preserves the original. These are two MCP calls and interruption can leave both items. Inspect the cart after disconnects.
 4. Ask for “order 30 dosa” in an empty Bengaluru demo. Explain why the first yes produces another question. The chat controller owns approvals, including over-budget consent. Independent MCP clients must obtain user consent themselves and pass the explicit flags. The backend cannot verify a human conversation inside another client.
-5. Show tests/guards.py, test expiry and explain how reusing an ID fails. The chat pending map is per bearer digest in one process. Restart requires a fresh preview. Use a single worker.
+5. Show tests/guards.py, test expiry and explain how reusing an ID fails. The chat_previews table maps a bearer digest to a confirmation and approval step. Database transactions consume each step, allowing approval after a worker restart.
 6. Review evaluation.json alongside tests/evaluate.py. Distinguish unavailable inventory, policy compliance and linguistic accuracy. Local rule coverage is finite. The optional model proposes search arguments only. It never chooses a checkout function.
 
 ## Optional external storage
 
-TWIGGY_DATABASE_URL routes the same commerce operations to a dedicated PostgreSQL database. The adapter converts static SQL placeholders for psycopg and uses double precision timestamps. A transaction-scoped advisory lock serializes operations like SQLite's immediate transactions. This favors simple replay protection at demo scale. Each operation opens a connection, which adds latency on remote databases. Database startup failure stops the app to prevent silent data loss. The one-worker chat state remains transient. No card-backed or unrelated database should be attached.
+TWIGGY_DATABASE_URL routes the same commerce operations to a dedicated PostgreSQL database. The adapter converts static SQL placeholders for psycopg and uses double precision timestamps. A transaction-scoped advisory lock serializes operations like SQLite's immediate transactions. This favors simple replay protection at demo scale. Each operation opens a connection, which adds latency on remote databases. Database startup failure stops the app to prevent silent data loss. The chat client uses HTTPX ASGITransport against the same authenticated MCP app without a loopback socket. Vercel deployments require external PostgreSQL. No card-backed or unrelated database should be attached.

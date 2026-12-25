@@ -21,9 +21,11 @@ class Verifier:
         )
 
 
+vercel_domain = os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL")
 railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
 base = (
     os.getenv("PUBLIC_BASE_URL")
+    or (f"https://{vercel_domain}" if vercel_domain else None)
     or (f"https://{railway_domain}" if railway_domain else None)
     or os.getenv("RENDER_EXTERNAL_URL")
     or "http://localhost:8000"
@@ -217,13 +219,13 @@ from fastapi.responses import StreamingResponse, FileResponse
 
 @app.get("/")
 def home():
-    return FileResponse("index.html")
+    return FileResponse(c.DATA.parents[1] / "index.html")
 
 
 @app.post("/api/chat")
 async def chat(body: agent.Message, authorization: str = Header()):
     return StreamingResponse(
-        agent.stream(api_uid(authorization), authorization, body.text),
+        agent.stream(api_uid(authorization), authorization, body.text, mcp_app),
         media_type="application/x-ndjson",
     )
 

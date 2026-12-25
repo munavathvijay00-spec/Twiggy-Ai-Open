@@ -104,13 +104,44 @@ def db():
         conn.close()
 
 
+def remember_preview(key, code, second=False):
+    with db() as conn:
+        conn.execute("DELETE FROM chat_previews WHERE session_hash=?", (key,))
+        conn.execute(
+            "INSERT INTO chat_previews SELECT ?,id,? FROM confirmations WHERE id=? AND used=0 AND expires>?",
+            (key, int(second), code, time.time()),
+        )
+
+
+def take_preview(key, uid):
+    # Consume the chat step atomically. place() independently rechecks the cart.
+    with db() as conn:
+        row = conn.execute(
+            "SELECT c.id,c.snapshot,p.second_step FROM chat_previews p JOIN confirmations c ON c.id=p.confirmation_id WHERE p.session_hash=? AND c.uid=? AND c.used=0 AND c.expires>?",
+            (key, uid, time.time()),
+        ).fetchone()
+        conn.execute("DELETE FROM chat_previews WHERE session_hash=?", (key,))
+        if row is None:
+            return None
+        cart = json.loads(row["snapshot"])
+        return dict(
+            confirmation_id=row["id"],
+            total=cart["total"],
+            requires_extra_confirmation=cart["total"] > 2000,
+            over_budget=cart["total"] > cart["budget"],
+        ), bool(row["second_step"])
+
+
 def init():
+    if os.getenv("VERCEL") == "1" and not os.getenv("TWIGGY_DATABASE_URL"):
+        raise RuntimeError("Set TWIGGY_DATABASE_URL in Vercel before deploying")
     with db() as c:
         for stmt in [
             "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), expires DOUBLE PRECISION)",
             "CREATE TABLE IF NOT EXISTS cart(uid TEXT REFERENCES users(id), dish TEXT, qty INTEGER, PRIMARY KEY(uid,dish))",
             "CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, expires DOUBLE PRECISION, used INTEGER DEFAULT 0)",
+            "CREATE TABLE IF NOT EXISTS chat_previews(session_hash TEXT PRIMARY KEY, confirmation_id TEXT UNIQUE REFERENCES confirmations(id) ON DELETE CASCADE, second_step INTEGER NOT NULL)",
             "CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT, created DOUBLE PRECISION, cancelled INTEGER DEFAULT 0)",
         ]:
             c.execute(stmt)

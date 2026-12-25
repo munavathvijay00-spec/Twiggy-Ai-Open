@@ -16,7 +16,7 @@ python -m uvicorn server:app --port 8000
 
 Open http://127.0.0.1:8000 and choose **Try a private demo** for a fresh isolated account. For a repeatable login, create an account with a test email such as genie@example.test and your own eight-character or longer password. No published shared password. Set delivery preferences before ordering. Try Dosa → Make it two → Swap for paneer → Yes → Track order. Cancel within 36 seconds. Use “My usual” after an uncancelled order.
 
-The seed script verifies the three JSON files against recorded hashes and downloads missing ones from the official archive. Data and local databases stay out of Git. Export variables from .env.example in your shell. Files named .env are not loaded automatically. PORT must match the listener. Run one worker. Leave both Groq variables empty for the free local path. With an existing key and a supported tool-calling model ID, Groq receives search messages and the search schema. Provider errors fall back to local rules. Never put credentials in browser code or Git. Configure provider limits before enabling on a public endpoint. No live provider run has been verified.
+The seed script verifies the three JSON files against recorded hashes and downloads missing ones from the official archive. Data and local databases stay out of Git. Export variables from .env.example in your shell. Files named .env are not loaded automatically. PORT must match the listener.  Leave both Groq variables empty for the free local path. With an existing key and a supported tool-calling model ID, Groq receives search messages and the search schema. Provider errors fall back to local rules. Never put credentials in browser code or Git. Configure provider limits before enabling on a public endpoint. No live provider run has been verified.
 
 ## Remote client
 
@@ -38,24 +38,19 @@ bash tests/run.sh tests/browser.py
 
 The runner starts its own temporary SQLite server on port 8031, disables provider calls and runs the MCP smoke test first. CHROMIUM can point to an installed headless executable. Only use guards.py with the isolated runner because it deliberately expires test confirmations. New evaluations write evaluation-local.json or evaluation-provider.json and preserve the committed baseline. See [architecture and walkthrough](ARCHITECTURE.md).
 
-## Railway deployment
+## Deploy on Vercel Hobby
 
-The repository includes a Dockerfile and railway.json for a single app service. The public endpoint is pending sign-in and live verification. Use a new, dedicated project only. Never upgrade, enter payment information, or repurpose an existing project.
+Use a personal, noncommercial Hobby account only. No payment or card is needed for this configuration. Stop if an upgrade is requested. [Hobby quotas](https://vercel.com/docs/plans/hobby) and [Neon Free limits](https://neon.com/pricing) apply. Public uptime remains unverified.
 
-1. Check the [Railway Free plan](https://docs.railway.com/pricing/free-plan) and available allowance first. It needs no card, includes $5 of monthly usage, sleeps when idle and stops when exhausted. A new account's 30-day trial is separate. Trial services stop after expiry or quota exhaustion. Switch to Free and redeploy before judging if needed. Limited trials can restrict outbound networking. No uptime guarantee through January 31.
-2. In [New Project](https://railway.com/new), deploy the GitHub repository munavathvijay00-spec/Twiggy-Ai-Open from main. Authorize only this repository. Railway builds the root Dockerfile, downloads the verified official catalog and checks /health. Leave PORT platform-managed and run one replica.
-3. Add a new PostgreSQL service in this same project within the free allowance. In the app service Variables, set TWIGGY_DATABASE_URL using the reference picker for the new Postgres service's DATABASE_URL. The reference is `${{Postgres.DATABASE_URL}}` for a service named Postgres. Keep the database private. Never publish a database URL. Without the variable, SQLite in the app container is temporary.
-4. Under app Settings → Networking, generate a public domain. Redeploy the app after generating the domain so RAILWAY_PUBLIC_DOMAIN supplies the MCP origin. Leave PUBLIC_BASE_URL unset unless using a custom HTTPS domain. Verify /health reports postgres and sign back in after restarting the app.
-5. Test the public root in an incognito window, then run the commands below. Share only the public homepage and /mcp paths. Monitor allowance, test after idle wake and verify plan status before January 31.
+1. In [Neon](https://console.neon.tech/) create a dedicated Free PostgreSQL project. Choose Connect and copy the pooled TLS connection string privately.
+2. [Import Twiggy Genie](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fmunavathvijay00-spec%2FTwiggy-Ai-Open) into your personal Hobby workspace. Select main and the repository root. Keep the FastAPI preset and repository build settings. The build runs python seed.py to download and verify the catalog. No Docker or persistent filesystem is required.
+3. Add TWIGGY_DATABASE_URL as a sensitive production environment variable using the connection string. Never paste credentials in chat or GitHub. Deploy. The application requires PostgreSQL on Vercel. It reads VERCEL_PROJECT_PRODUCTION_URL automatically.
+4. Open /health in a private window. Check for postgres and 120 restaurants. Use the public production URL for the website and append /mcp for Streamable HTTP. Keep preview deployments protected.
 
-For local Docker testing use `docker build -t twiggy .` and `docker run --rm -p 8000:8000 -v twiggy-state:/state twiggy`. The optional render.yaml is unused by Railway.
-
-As an alternative to Railway PostgreSQL, use a dedicated empty [Neon Free](https://neon.com/pricing) project if approved. It has no card requirement or trial deadline and has usage limits. Paste its TLS-enabled PostgreSQL URI directly into **Twiggy Genie → Variables → TWIGGY_DATABASE_URL** in Railway. The app creates tables on startup. Existing SQLite records are not migrated. An invalid URI fails startup. Confirm storage is postgres in /health, create a test account, restart the service and sign back in. The local PostgreSQL restart test uses a disposable server via `pip install pgserver` then `python tests/postgres.py`.
-
-For model testing use only a dedicated key on an existing free Groq account. In that same service's [Variables](https://docs.railway.com/variables) add GROQ_API_KEY privately and set GROQ_MODEL to a [tool-capable model](https://console.groq.com/docs/tool-use/overview) available on that account, such as llama-3.3-70b-versatile. Save and deploy. Never paste secrets into chat, a commit, a screenshot or a shared environment group. Public requests can exhaust free quotas. The health flag only checks configuration. Verify an actual tool call with REQUIRE_MODEL below.
+For model testing use only a dedicated key on an existing free Groq account. In that same service's [Environment Variables](https://vercel.com/docs/environment-variables) add GROQ_API_KEY privately and set GROQ_MODEL to a [tool-capable model](https://console.groq.com/docs/tool-use/overview) available on that account, such as llama-3.3-70b-versatile. Save and deploy. Never paste secrets into chat, a commit, a screenshot or a shared environment group. Public requests can exhaust free quotas. The health flag only checks configuration. Verify an actual tool call with REQUIRE_MODEL below.
 
 ```bash
-export BASE_URL=https://your-service.onrender.com
+export BASE_URL=https://your-project.vercel.app
 python tests/smoke_mcp.py
 REQUIRE_MODEL=1 python tests/live.py
 python tests/evaluate.py
@@ -65,7 +60,7 @@ Run these only on your own deployment. Tests create simulated users and orders. 
 
 ## AI assistance log
 
-The initial commerce and MCP baseline was supplied from an earlier AI-assisted session. Codex continued in this fresh directory, created local commits under Codex, implemented typed schemas, chat, UI, deployment files and tests, ran local evaluation and fixed a dish versus venue matching bug found by browser automation. Codex also added the optional PostgreSQL adapter, Render and Railway configuration, live checks and evaluation mode accounting. The tested local fallback used no inference API. Vijay needs to review the code, explain the design, perform his own walkthrough and make any required declarations personally.
+The initial commerce and MCP baseline was supplied from an earlier AI-assisted session. Codex continued in this fresh directory, created local commits under Codex, implemented typed schemas, chat, UI, deployment files and tests, ran local evaluation and fixed a dish versus venue matching bug found by browser automation. Codex also added the optional PostgreSQL adapter, deployment configuration and Vercel serverless support, live checks and evaluation mode accounting. The tested local fallback used no inference API. Vijay needs to review the code, explain the design, perform his own walkthrough and make any required declarations personally.
 
 ## Measured local evaluation
 
